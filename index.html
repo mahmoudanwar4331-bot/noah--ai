@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نوح — دليل أدوات الذكاء الاصطناعي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a28;
+  --border: #2a2a3f;
+  --accent: #6c63ff;
+  --accent3: #43e97b;
+  --text: #e8e8f0;
+  --text-muted: #7a7a9a;
+  --glow: rgba(108,99,255,0.3);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Cairo',sans-serif; min-height:100vh; overflow-x:hidden; }
+body::before { content:''; position:fixed; inset:0; background:radial-gradient(ellipse 60% 40% at 20% 10%,rgba(108,99,255,0.12) 0%,transparent 60%),radial-gradient(ellipse 40% 30% at 80% 80%,rgba(67,233,123,0.08) 0%,transparent 50%); pointer-events:none; z-index:0; }
+body::after { content:''; position:fixed; inset:0; background-image:linear-gradient(rgba(108,99,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,0.03) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+
+/* NAV */
+nav { position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:1rem 3rem; background:rgba(10,10,15,0.85); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+.logo { font-size:1.8rem; font-weight:900; letter-spacing:-1px; background:linear-gradient(135deg,var(--accent),var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; cursor:pointer; }
+.logo span { font-family:'Space Mono',monospace; font-size:0.7rem; -webkit-text-fill-color:var(--text-muted); letter-spacing:2px; display:block; margin-top:-4px; }
+.nav-links { display:flex; gap:2rem; list-style:none; align-items:center; }
+.nav-links a { color:var(--text-muted); text-decoration:none; font-size:0.9rem; font-weight:600; transition:color 0.2s; }
+.nav-links a:hover { color:var(--text); }
+.nav-cta { background:var(--accent) !important; color:white !important; padding:0.5rem 1.2rem; border-radius:8px; font-weight:700 !important; box-shadow:0 0 20px var(--glow); }
+
+/* PAGES */
+.page { display:none; }
+.page.active { display:block; }
+
+/* HERO */
+.hero { position:relative; z-index:1; text-align:center; padding:5rem 2rem 4rem; max-width:900px; margin:0 auto; }
+.hero-badge { display:inline-flex; align-items:center; gap:0.5rem; background:rgba(108,99,255,0.15); border:1px solid rgba(108,99,255,0.3); color:#a89fff; font-size:0.8rem; font-weight:600; padding:0.4rem 1rem; border-radius:100px; margin-bottom:2rem; animation:fadeDown 0.6s ease both; }
+.hero-badge::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent3); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.5)} }
+.hero h1 { font-size:clamp(2.8rem,7vw,5rem); font-weight:900; line-height:1.1; margin-bottom:1.5rem; animation:fadeUp 0.7s ease 0.1s both; }
+.hero h1 .hl { background:linear-gradient(135deg,var(--accent),#a89fff,var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.hero p { font-size:1.15rem; color:var(--text-muted); line-height:1.8; max-width:600px; margin:0 auto 2.5rem; animation:fadeUp 0.7s ease 0.2s both; }
+.search-wrap { position:relative; max-width:650px; margin:0 auto; animation:fadeUp 0.7s ease 0.3s both; }
+.search-box { width:100%; padding:1.1rem 4rem 1.1rem 1.5rem; background:var(--surface); border:1px solid var(--border); border-radius:16px; color:var(--text); font-family:'Cairo',sans-serif; font-size:1rem; outline:none; transition:all 0.3s; direction:rtl; }
+.search-box::placeholder { color:var(--text-muted); }
+.search-box:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+.search-icon { position:absolute; left:1.2rem; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:1.2rem; pointer-events:none; }
+.stats { display:flex; justify-content:center; gap:3rem; margin-top:2.5rem; animation:fadeUp 0.7s ease 0.4s both; }
+.stat { text-align:center; }
+.stat-num { font-size:1.8rem; font-weight:900; background:linear-gradient(135deg,var(--accent),var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-family:'Space Mono',monospace; }
+.stat-label { font-size:0.8rem; color:var(--text-muted); font-weight:600; }
+
+/* SECTION */
+.section { position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:2rem; }
+.section-header { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+.section-title { font-size:1.3rem; font-weight:700; white-space:nowrap; }
+.section-line { flex:1; height:1px; background:var(--border); }
+
+/* CATEGORIES */
+.categories { display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:2.5rem; }
+.cat-btn { display:flex; align-items:center; gap:0.5rem; padding:0.6rem 1.2rem; border-radius:12px; background:var(--surface); border:1px solid var(--border); color:var(--text-muted); font-family:'Cairo',sans-serif; font-size:0.9rem; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.cat-btn:hover, .cat-btn.active { background:rgba(108,99,255,0.15); border-color:var(--accent); color:var(--text); }
+.cat-count { background:var(--surface2); color:var(--text-muted); font-size:0.7rem; font-family:'Space Mono',monospace; padding:0.15rem 0.5rem; border-radius:6px; }
+.cat-btn.active .cat-count { background:var(--accent); color:white; }
+
+/* TOOLS GRID */
+.tools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:1.25rem; min-height:200px; }
+.tool-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1.4rem; cursor:pointer; transition:all 0.25s; display:flex; flex-direction:column; gap:0.9rem; animation:fadeUp 0.5s ease both; position:relative; overflow:hidden; }
+.tool-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--accent),var(--accent3)); opacity:0; transition:opacity 0.3s; }
+.tool-card:hover { border-color:rgba(108,99,255,0.4); transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,0.4); }
+.tool-card:hover::before { opacity:1; }
+.tool-header { display:flex; align-items:center; gap:1rem; }
+.tool-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+.tool-meta { flex:1; }
+.tool-name { font-size:1rem; font-weight:700; color:var(--text); display:flex; align-items:center; gap:0.5rem; }
+.arabic-badge { font-size:0.6rem; background:rgba(67,233,123,0.15); color:var(--accent3); border:1px solid rgba(67,233,123,0.3); padding:0.1rem 0.4rem; border-radius:4px; font-weight:700; }
+.tool-category { font-size:0.75rem; color:var(--text-muted); font-weight:600; margin-top:0.15rem; }
+.tool-rating { display:flex; flex-direction:column; align-items:flex-end; gap:0.2rem; }
+.stars { color:#ffd700; font-size:0.8rem; }
+.rating-num { font-family:'Space Mono',monospace; font-size:0.75rem; color:var(--text-muted); }
+.tool-desc { font-size:0.88rem; color:var(--text-muted); line-height:1.7; flex:1; }
+.tool-footer { display:flex; align-items:center; justify-content:space-between; }
+.tool-tags { display:flex; gap:0.4rem; flex-wrap:wrap; }
+.tag { font-size:0.7rem; font-weight:600; padding:0.2rem 0.6rem; border-radius:6px; background:var(--surface2); color:var(--text-muted); }
+.tool-pricing { font-size:0.75rem; font-family:'Space Mono',monospace; font-weight:700; padding:0.25rem 0.7rem; border-radius:8px; white-space:nowrap; }
+.pricing-free { background:rgba(67,233,123,0.12); color:var(--accent3); }
+.pricing-freemium { background:rgba(108,99,255,0.12); color:#a89fff; }
+.pricing-paid { background:rgba(255,107,107,0.12); color:#ff9f9f; }
+.tool-link { display:flex; align-items:center; justify-content:center; padding:0.65rem; border-radius:10px; background:var(--surface2); border:1px solid var(--border); color:var(--text-muted); text-decoration:none; font-size:0.8rem; font-weight:700; transition:all 0.2s; margin-top:0.2rem; }
+.tool-link:hover { background:var(--accent); border-color:var(--accent); color:white; }
+.featured-badge { position:absolute; top:1rem; left:1rem; font-size:0.65rem; font-weight:700; color:#ffd700; background:rgba(255,215,0,0.1); border:1px solid rgba(255,215,0,0.25); padding:0.2rem 0.6rem; border-radius:5px; }
+
+/* QUIZ */
+.quiz-banner { position:relative; z-index:1; max-width:1200px; margin:1rem auto 3rem; padding:0 2rem; }
+.quiz-card { background:linear-gradient(135deg,rgba(108,99,255,0.15),rgba(67,233,123,0.1)); border:1px solid rgba(108,99,255,0.3); border-radius:20px; padding:2rem; display:flex; align-items:center; justify-content:space-between; gap:2rem; }
+.quiz-text h3 { font-size:1.2rem; font-weight:800; margin-bottom:0.4rem; }
+.quiz-text p { font-size:0.9rem; color:var(--text-muted); }
+.quiz-btn { background:linear-gradient(135deg,var(--accent),#a89fff); color:white; border:none; padding:0.8rem 2rem; border-radius:12px; font-family:'Cairo',sans-serif; font-size:0.95rem; font-weight:700; cursor:pointer; white-space:nowrap; transition:all 0.2s; box-shadow:0 4px 20px var(--glow); }
+.quiz-btn:hover { transform:translateY(-2px); }
+
+/* ===== TOOL DETAIL PAGE ===== */
+.detail-page { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:2rem; }
+.back-btn { display:inline-flex; align-items:center; gap:0.5rem; color:var(--text-muted); font-size:0.9rem; font-weight:600; cursor:pointer; margin-bottom:2rem; transition:color 0.2s; background:none; border:none; font-family:'Cairo',sans-serif; }
+.back-btn:hover { color:var(--text); }
+.detail-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; overflow:hidden; }
+.detail-header { padding:2rem; background:linear-gradient(135deg,rgba(108,99,255,0.1),rgba(67,233,123,0.05)); border-bottom:1px solid var(--border); display:flex; align-items:flex-start; gap:1.5rem; }
+.detail-icon { width:72px; height:72px; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:2rem; flex-shrink:0; }
+.detail-meta { flex:1; }
+.detail-name { font-size:1.8rem; font-weight:900; margin-bottom:0.3rem; display:flex; align-items:center; gap:0.8rem; }
+.detail-category { color:var(--text-muted); font-size:0.9rem; font-weight:600; margin-bottom:0.8rem; }
+.detail-badges { display:flex; gap:0.5rem; flex-wrap:wrap; }
+.detail-body { padding:2rem; display:grid; gap:1.5rem; }
+.detail-desc { font-size:1rem; color:var(--text-muted); line-height:1.9; }
+.detail-info { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.info-item { background:var(--surface2); border-radius:12px; padding:1rem; }
+.info-label { font-size:0.75rem; color:var(--text-muted); font-weight:600; margin-bottom:0.3rem; }
+.info-value { font-size:1rem; font-weight:700; }
+.detail-visit { display:flex; align-items:center; justify-content:center; gap:0.5rem; padding:1rem; background:var(--accent); border-radius:12px; color:white; text-decoration:none; font-size:1rem; font-weight:700; transition:all 0.2s; }
+.detail-visit:hover { background:#7c75ff; transform:translateY(-2px); }
+
+/* RATING SYSTEM */
+.rating-section { background:var(--surface2); border-radius:16px; padding:1.5rem; }
+.rating-title { font-size:1rem; font-weight:700; margin-bottom:1rem; }
+.rating-summary { display:flex; align-items:center; gap:1.5rem; margin-bottom:1.5rem; }
+.rating-big { font-size:3rem; font-weight:900; font-family:'Space Mono',monospace; color:var(--accent); line-height:1; }
+.rating-details { flex:1; }
+.rating-stars-big { color:#ffd700; font-size:1.5rem; margin-bottom:0.3rem; }
+.rating-count { font-size:0.8rem; color:var(--text-muted); }
+.rating-divider { width:1px; height:60px; background:var(--border); }
+.rate-prompt { text-align:center; }
+.rate-prompt p { font-size:0.85rem; color:var(--text-muted); margin-bottom:0.8rem; }
+.star-picker { display:flex; gap:0.4rem; justify-content:center; }
+.star-btn { font-size:1.8rem; cursor:pointer; transition:transform 0.15s; background:none; border:none; line-height:1; filter:grayscale(1) opacity(0.4); }
+.star-btn:hover, .star-btn.active { filter:grayscale(0) opacity(1); transform:scale(1.2); }
+.rate-success { display:none; text-align:center; color:var(--accent3); font-weight:700; font-size:0.9rem; padding:0.5rem; }
+
+/* LOADING & EMPTY */
+.loading-wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4rem; gap:1rem; grid-column:1/-1; }
+.spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-text { color:var(--text-muted); font-size:0.9rem; }
+.empty-state { grid-column:1/-1; text-align:center; padding:4rem 2rem; color:var(--text-muted); }
+.empty-state .empty-icon { font-size:3rem; margin-bottom:1rem; }
+
+/* FOOTER */
+footer { position:relative; z-index:1; text-align:center; padding:2.5rem 2rem; border-top:1px solid var(--border); color:var(--text-muted); font-size:0.85rem; margin-top:3rem; }
+.footer-logo { font-size:1.5rem; font-weight:900; background:linear-gradient(135deg,var(--accent),var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:0.5rem; }
+.db-status { display:inline-flex; align-items:center; gap:0.4rem; font-size:0.7rem; font-family:'Space Mono',monospace; color:var(--text-muted); background:var(--surface); border:1px solid var(--border); padding:0.3rem 0.8rem; border-radius:100px; margin-top:0.5rem; }
+.db-dot { width:6px; height:6px; border-radius:50%; background:var(--accent3); animation:pulse 2s infinite; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+@media(max-width:768px) {
+  nav{padding:1rem 1.5rem} .nav-links{display:none}
+  .stats{gap:1.5rem} .quiz-card{flex-direction:column;text-align:center}
+  .tools-grid{grid-template-columns:1fr}
+  .detail-header{flex-direction:column} .detail-info{grid-template-columns:1fr}
+  .rating-summary{flex-direction:column;align-items:flex-start} .rating-divider{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showHome()">نوح<span>NOAH · AI DIRECTORY</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showHome()">الأدوات</a></li>
+    <li><a href="#">المقارنات</a></li>
+    <li><a href="#">المدونة</a></li>
+    <li><a href="#" class="nav-cta">أضف أداة</a></li>
+  </ul>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="page active">
+  <div class="hero">
+    <div class="hero-badge">🚀 أكبر دليل عربي لأدوات الذكاء الاصطناعي</div>
+    <h1>اكتشف الأداة <span class="hl">المثالية</span><br>لكل مهمة</h1>
+    <p>أكثر من 500 أداة ذكاء اصطناعي مصنفة بدقة — شغل، تعليم، إبداع، وأكثر.</p>
+    <div class="search-wrap">
+      <input type="text" class="search-box" placeholder="ابحث عن أداة... مثال: كتابة، تصميم، كود" id="searchInput">
+      <span class="search-icon">🔍</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="totalCount">...</div><div class="stat-label">أداة مدرجة</div></div>
+      <div class="stat"><div class="stat-num">24</div><div class="stat-label">تصنيف</div></div>
+      <div class="stat"><div class="stat-num" id="arabicCount">...</div><div class="stat-label">تدعم العربية</div></div>
+    </div>
+  </div>
+
+  <div class="quiz-banner">
+    <div class="quiz-card">
+      <div class="quiz-text">
+        <h3>🤔 مش عارف تختار؟</h3>
+        <p>جاوب على 5 أسئلة بسيطة ونوصيك بأفضل الأدوات المناسبة لاحتياجاتك</p>
+      </div>
+      <button class="quiz-btn">ابدأ الاختبار ←</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><div class="section-title">تصفح حسب التصنيف</div><div class="section-line"></div></div>
+    <div class="categories">
+      <button class="cat-btn active" onclick="filterCat(this,'الكل')"><span>✨</span> الكل <span class="cat-count" id="countAll">...</span></button>
+      <button class="cat-btn" onclick="filterCat(this,'إبداع')"><span>🎨</span> إبداع <span class="cat-count" id="countCreative">...</span></button>
+      <button class="cat-btn" onclick="filterCat(this,'شغل')"><span>💼</span> شغل <span class="cat-count" id="countWork">...</span></button>
+      <button class="cat-btn" onclick="filterCat(this,'تعليم')"><span>📚</span> تعليم <span class="cat-count" id="countEdu">...</span></button>
+      <button class="cat-btn" onclick="filterCat(this,'كود')"><span>💻</span> كود <span class="cat-count" id="countCode">...</span></button>
+      <button class="cat-btn" onclick="filterCat(this,'محتوى')"><span>🎙️</span> محتوى <span class="cat-count" id="countContent">...</span></button>
+      <button class="cat-btn" onclick="filterCat(this,'بيزنس')"><span>📈</span> بيزنس <span class="cat-count" id="countBusiness">...</span></button>
+    </div>
+    <div class="section-header"><div class="section-title" id="gridTitle">🔥 الأكثر استخداماً</div><div class="section-line"></div></div>
+    <div class="tools-grid" id="toolsGrid">
+      <div class="loading-wrap"><div class="spinner"></div><div class="loading-text">جاري تحميل الأدوات...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL PAGE -->
+<div id="detailPage" class="page">
+  <div class="detail-page">
+    <button class="back-btn" onclick="showHome()">← رجوع للقائمة</button>
+    <div class="detail-card">
+      <div class="detail-header">
+        <div class="detail-icon" id="dIcon"></div>
+        <div class="detail-meta">
+          <div class="detail-name" id="dName"></div>
+          <div class="detail-category" id="dCategory"></div>
+          <div class="detail-badges" id="dBadges"></div>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-desc" id="dDesc"></div>
+        <div class="detail-info">
+          <div class="info-item"><div class="info-label">💰 التسعير</div><div class="info-value" id="dPricing"></div></div>
+          <div class="info-item"><div class="info-label">⭐ التقييم</div><div class="info-value" id="dRating"></div></div>
+          <div class="info-item"><div class="info-label">🌍 يدعم العربية</div><div class="info-value" id="dArabic"></div></div>
+          <div class="info-item"><div class="info-label">👁️ المشاهدات</div><div class="info-value" id="dViews"></div></div>
+        </div>
+        <a href="#" id="dLink" target="_blank" class="detail-visit">🔗 زيارة الموقع الرسمي</a>
+        
+        <!-- RATING SECTION -->
+        <div class="rating-section">
+          <div class="rating-title">⭐ تقييمات المستخدمين</div>
+          <div class="rating-summary">
+            <div class="rating-big" id="ratingBig">4.5</div>
+            <div class="rating-details">
+              <div class="rating-stars-big" id="ratingStarsBig">★★★★★</div>
+              <div class="rating-count" id="ratingCount">جاري التحميل...</div>
+            </div>
+            <div class="rating-divider"></div>
+            <div class="rate-prompt">
+              <p>قيّم الأداة دي</p>
+              <div class="star-picker" id="starPicker">
+                <button class="star-btn" onclick="rate(1)">⭐</button>
+                <button class="star-btn" onclick="rate(2)">⭐</button>
+                <button class="star-btn" onclick="rate(3)">⭐</button>
+                <button class="star-btn" onclick="rate(4)">⭐</button>
+                <button class="star-btn" onclick="rate(5)">⭐</button>
+              </div>
+              <div class="rate-success" id="rateSuccess">✅ شكراً على تقييمك!</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">نوح</div>
+  <p>دليلك العربي لأدوات الذكاء الاصطناعي · 2025</p>
+  <div class="db-status"><div class="db-dot" id="dbDot"></div><span id="dbStatus">جاري الاتصال...</span></div>
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://jxxeakxfxkzafrroqchm.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp4eGVha3hmeGt6YWZycm9xY2htIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM0NDA1NTMsImV4cCI6MjA4OTAxNjU1M30.Rg1Nf8oy7dFNX7PAUGnxmqQ-ulqVCSnl8u11wlnlHlg';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let allTools = [];
+let currentCat = 'الكل';
+let searchQuery = '';
+let currentTool = null;
+
+// ===== LOAD =====
+async function loadTools() {
+  try {
+    const { data, error } = await db.from('tools').select('*').order('is_featured', { ascending: false }).order('rating', { ascending: false });
+    if (error) throw error;
+    allTools = data || [];
+    document.getElementById('dbStatus').textContent = 'متصل بـ Supabase ✓';
+    document.getElementById('dbDot').style.background = '#43e97b';
+    updateStats();
+    updateCounts();
+    renderTools(allTools);
+  } catch (err) {
+    document.getElementById('dbStatus').textContent = 'خطأ في الاتصال';
+    document.getElementById('dbDot').style.background = '#ff6b6b';
+    document.getElementById('toolsGrid').innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>تعذّر الاتصال بقاعدة البيانات</p></div>`;
+  }
+}
+
+// ===== RENDER =====
+function renderTools(tools) {
+  const grid = document.getElementById('toolsGrid');
+  if (!tools.length) { grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>مفيش نتايج</p></div>`; return; }
+  grid.innerHTML = tools.map((t, i) => {
+    const stars = '★'.repeat(Math.round(t.rating)) + '☆'.repeat(5 - Math.round(t.rating));
+    const pc = t.pricing === 'مجاني' ? 'pricing-free' : t.pricing === 'مجاني جزئياً' ? 'pricing-freemium' : 'pricing-paid';
+    const tags = (t.tags||[]).map(tag => `<span class="tag">${tag}</span>`).join('');
+    return `<div class="tool-card" style="animation-delay:${i*0.05}s" onclick="showDetail('${t.id}')">
+      ${t.is_featured ? '<div class="featured-badge">⭐ مميز</div>' : ''}
+      <div class="tool-header">
+        <div class="tool-icon" style="background:${t.icon_bg||'rgba(108,99,255,0.15)'}">${t.icon||'🤖'}</div>
+        <div class="tool-meta">
+          <div class="tool-name">${t.name} ${t.supports_arabic ? '<span class="arabic-badge">عربي</span>' : ''}</div>
+          <div class="tool-category">${t.category}</div>
+        </div>
+        <div class="tool-rating"><div class="stars">${stars}</div><div class="rating-num">${t.rating}</div></div>
+      </div>
+      <div class="tool-desc">${t.description_ar}</div>
+      <div class="tool-footer"><div class="tool-tags">${tags}</div><span class="tool-pricing ${pc}">${t.pricing}</span></div>
+      ${t.website ? `<a href="${t.website}" target="_blank" class="tool-link" onclick="event.stopPropagation()">زيارة الموقع ↗</a>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ===== DETAIL PAGE =====
+async function showDetail(id) {
+  const tool = allTools.find(t => t.id === id);
+  if (!tool) return;
+  currentTool = tool;
+
+  document.getElementById('dIcon').style.background = tool.icon_bg || 'rgba(108,99,255,0.15)';
+  document.getElementById('dIcon').textContent = tool.icon || '🤖';
+  document.getElementById('dName').innerHTML = `${tool.name} ${tool.supports_arabic ? '<span class="arabic-badge">يدعم العربية</span>' : ''}`;
+  document.getElementById('dCategory').textContent = `📂 ${tool.category}`;
+  document.getElementById('dDesc').textContent = tool.description_ar;
+  document.getElementById('dPricing').textContent = tool.pricing;
+  document.getElementById('dRating').textContent = `${tool.rating} / 5`;
+  document.getElementById('dArabic').textContent = tool.supports_arabic ? '✅ نعم' : '❌ لا';
+  document.getElementById('dViews').textContent = (tool.views || 0).toLocaleString('ar');
+  document.getElementById('dBadges').innerHTML = (tool.tags||[]).map(t => `<span class="tag">${t}</span>`).join('');
+  if (tool.website) { document.getElementById('dLink').href = tool.website; document.getElementById('dLink').style.display = 'flex'; }
+  else { document.getElementById('dLink').style.display = 'none'; }
+
+  document.getElementById('rateSuccess').style.display = 'none';
+  document.querySelectorAll('.star-btn').forEach(b => b.classList.remove('active'));
+
+  document.getElementById('homePage').classList.remove('active');
+  document.getElementById('detailPage').classList.add('active');
+  window.scrollTo(0, 0);
+
+  await db.rpc('increment_views', { tool_id: id }).catch(()=>{});
+  await loadRatings(id);
+}
+
+// ===== RATINGS =====
+async function loadRatings(toolId) {
+  try {
+    const { data } = await db.from('ratings').select('score').eq('tool_id', toolId);
+    const ratings = data || [];
+    const avg = ratings.length ? (ratings.reduce((s, r) => s + r.score, 0) / ratings.length).toFixed(1) : currentTool.rating;
+    const count = ratings.length;
+    document.getElementById('ratingBig').textContent = avg;
+    document.getElementById('ratingStarsBig').textContent = '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
+    document.getElementById('ratingCount').textContent = count > 0 ? `${count} تقييم من المستخدمين` : 'لا يوجد تقييمات بعد — كن أول من يقيّم!';
+  } catch(e) {}
+}
+
+async function rate(score) {
+  if (!currentTool) return;
+  document.querySelectorAll('.star-btn').forEach((b, i) => b.classList.toggle('active', i < score));
+  try {
+    await db.from('ratings').insert({ tool_id: currentTool.id, score });
+    document.getElementById('starPicker').style.display = 'none';
+    document.getElementById('rateSuccess').style.display = 'block';
+    await loadRatings(currentTool.id);
+  } catch(e) {}
+}
+
+// ===== NAVIGATION =====
+function showHome() {
+  document.getElementById('detailPage').classList.remove('active');
+  document.getElementById('homePage').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ===== FILTER =====
+function filterCat(btn, cat) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCat = cat;
+  document.getElementById('gridTitle').textContent = cat === 'الكل' ? '🔥 الأكثر استخداماً' : `📂 ${cat}`;
+  applyFilters();
+}
+
+function applyFilters() {
+  let f = allTools;
+  if (currentCat !== 'الكل') f = f.filter(t => t.category === currentCat);
+  if (searchQuery) { const q = searchQuery.toLowerCase(); f = f.filter(t => t.name.toLowerCase().includes(q) || (t.description_ar||'').includes(q) || (t.tags||[]).some(tag => tag.includes(q))); }
+  renderTools(f);
+}
+
+function updateStats() {
+  document.getElementById('totalCount').textContent = allTools.length + '+';
+  document.getElementById('arabicCount').textContent = allTools.filter(t => t.supports_arabic).length + '+';
+  document.getElementById('countAll').textContent = allTools.length;
+}
+
+function updateCounts() {
+  [['إبداع','countCreative'],['شغل','countWork'],['تعليم','countEdu'],['كود','countCode'],['محتوى','countContent'],['بيزنس','countBusiness']].forEach(([cat, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = allTools.filter(t => t.category === cat).length;
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  searchQuery = this.value.trim();
+  applyFilters();
+});
+
+loadTools();
+</script>
+</body>
+</html>
